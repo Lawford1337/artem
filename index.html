@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuitarCraft - Обучение и ремонт гитар</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-grid.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --mood-primary: #00ffff;
+            --mood-secondary: #0099cc;
+            --mood-accent: #00ccff;
+            --mood-shadow: 0 0 20px var(--mood-primary);
+            --mood-name: "Спокойствие";
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            transition: all 0.8s ease;
+            min-height: 100vh;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, var(--mood-primary) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--mood-secondary) 0%, transparent 50%);
+            opacity: 0.1;
+            z-index: 0;
+            animation: bgPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.2; }
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(10, 10, 10, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--mood-primary);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .navbar-brand {
+            color: var(--mood-primary) !important;
+            font-weight: bold;
+            font-size: 1.8rem;
+            text-shadow: var(--mood-shadow);
+            transition: all 0.3s;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            filter: brightness(1.3);
+        }
+
+        .nav-link {
+            color: #ffffff !important;
+            transition: all 0.3s;
+            position: relative;
+            padding: 0.5rem 1rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--mood-primary) !important;
+            text-shadow: 0 0 10px var(--mood-primary);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--mood-primary);
+            transition: all 0.3s;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 80%;
+        }
+
+        .mood-selector {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .mood-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .mood-btn:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .mood-btn.active {
+            box-shadow: 0 0 20px currentColor, 0 0 30px currentColor;
+            transform: scale(1.3);
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--mood-primary);
+            text-shadow: var(--mood-shadow);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px var(--mood-primary), 0 0 30px var(--mood-primary); }
+            50% { text-shadow: 0 0 30px var(--mood-primary), 0 0 40px var(--mood-primary), 0 0 50px var(--mood-primary); }
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .mood-indicator {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(10, 10, 10, 0.9);
+            border: 2px solid var(--mood-primary);
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: var(--mood-shadow);
+            z-index: 1000;
+        }
+
+        .mood-indicator h6 {
+            color: var(--mood-primary);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px var(--mood-primary);
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(20, 20, 20, 0.8) !important;
+            border: 2px solid var(--mood-primary) !important;
+            border-radius: 15px !important;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--mood-shadow), 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .card-title {
+            color: var(--mood-primary);
+            text-shadow: 0 0 10px var(--mood-primary);
+        }
+
+        .btn-primary {
+            background: transparent !important;
+            border: 2px solid var(--mood-primary) !important;
+            color: var(--mood-primary) !important;
+            transition: all 0.3s;
+            text-shadow: 0 0 5px var(--mood-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--mood-primary) !important;
+            color: #000 !important;
+            box-shadow: var(--mood-shadow);
+            transform: scale(1.05);
+            text-shadow: none;
+        }
+
+        /* Team Cards */
+        .team-card img {
+            border: 3px solid var(--mood-primary);
+            box-shadow: var(--mood-shadow);
+            transition: all 0.3s;
+        }
+
+        .team-card:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(10, 10, 10, 0.95);
+            border-top: 2px solid var(--mood-primary);
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        /* Animations */
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1.2rem; }
+            .mood-indicator { top: 60px; right: 10px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="content-wrapper">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="#" onclick="showPage('home')">🎸 GuitarCraft</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="showPage('home')">Главная</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showPage('about')">О компании</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showPage('team')">Команда</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showPage('services')">Услуги</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showPage('contact')">Контакты</a>
+                        </li>
+                    </ul>
+                    <div class="mood-selector ms-3">
+                        <div class="mood-btn" style="background: #00ffff;" onclick="setMood(0)" title="Спокойствие"></div>
+                        <div class="mood-btn" style="background: #ff00ff;" onclick="setMood(1)" title="Энергия"></div>
+                        <div class="mood-btn" style="background: #ffff00;" onclick="setMood(2)" title="Радость"></div>
+                        <div class="mood-btn" style="background: #00ff00;" onclick="setMood(3)" title="Гармония"></div>
+                        <div class="mood-btn" style="background: #ff0000;" onclick="setMood(4)" title="Страсть"></div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mood Indicator -->
+        <div class="mood-indicator">
+            <h6>Текущее настроение:</h6>
+            <p id="currentMood" class="mb-0"></p>
+        </div>
+
+        <!-- Home Page -->
+        <div id="home" class="page-section active">
+            <div class="hero">
+                <div>
+                    <h1 class="float-animation">GuitarCraft</h1>
+                    <p class="pulse-animation">Создаём музыку, вдохновляем сердца</p>
+                    <button class="btn btn-primary btn-lg" onclick="showPage('services')">Наши услуги</button>
+                </div>
+            </div>
+
+            <div class="container py-5">
+                <h2 class="text-center mb-5" style="color: var(--mood-primary); text-shadow: var(--mood-shadow);">Последние новости</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <img src="https://images.unsplash.com/photo-1556449895-a33c9dba33dd?w=400" class="card-img-top" alt="Новость 1">
+                            <div class="card-body">
+                                <h5 class="card-title">Новая коллекция гитар</h5>
+                                <p class="card-text">Представляем эксклюзивную серию кастомных электрогитар 2025 года.</p>
+                                <button class="btn btn-primary">Подробнее</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <img src="https://images.unsplash.com/photo-1525201548942-d8732f6617a0?w=400" class="card-img-top" alt="Новость 2">
+                            <div class="card-body">
+                                <h5 class="card-title">Мастер-класс по ремонту</h5>
+                                <p class="card-text">Бесплатный мастер-класс для всех желающих научиться ремонтировать гитары.</p>
+                                <button class="btn btn-primary">Записаться</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <img src="https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?w=400" class="card-img-top" alt="Новость 3">
+                            <div class="card-body">
+                                <h5 class="card-title">Скидки на обучение</h5>
+                                <p class="card-text">Специальное предложение - скидка 20% на курсы игры на гитаре до конца месяца.</p>
+                                <button class="btn btn-primary">Узнать больше</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page-section">
+            <div class="container py-5">
+                <h1 class="text-center mb-5" style="color: var(--mood-primary); text-shadow: var(--mood-shadow);">О компании</h1>
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <img src="https://images.unsplash.com/photo-1510915228340-29c85a43dcfe?w=600" class="img-fluid rounded" style="border: 3px solid var(--mood-primary); box-shadow: var(--mood-shadow);" alt="О нас">
+                    </div>
+                    <div class="col-md-6">
+                        <h2 style="color: var(--mood-primary);">Наша история</h2>
+                        <p class="lead">GuitarCraft - это команда профессионалов, влюблённых в музыку и искусство создания гитар.</p>
+                        <p>С 2010 года мы помогаем музыкантам находить свой уникальный звук, предлагая услуги по изготовлению кастомных гитар, профессиональному ремонту и обучению игре.</p>
+                        <p>За годы работы мы создали более 500 уникальных инструментов и обучили более 1000 учеников.</p>
+                        
+                        <h3 class="mt-4" style="color: var(--mood-primary);">Наши ценности</h3>
+                        <ul>
+                            <li>Качество и внимание к деталям</li>
+                            <li>Индивидуальный подход к каждому клиенту</li>
+                            <li>Страсть к музыке и инновациям</li>
+                            <li>Профессионализм и опыт</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row mt-5 g-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h1 style="color: var(--mood-primary);">15+</h1>
+                                <p>Лет опыта</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h1 style="color: var(--mood-primary);">500+</h1>
+                                <p>Гитар создано</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h1 style="color: var(--mood-primary);">1000+</h1>
+                                <p>Учеников</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h1 style="color: var(--mood-primary);">100%</h1>
+                                <p>Довольных клиентов</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Page -->
+        <div id="team" class="page-section">
+            <div class="container py-5">
+                <h1 class="text-center mb-5" style="color: var(--mood-primary); text-shadow: var(--mood-shadow);">Наша команда</h1>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card team-card text-center">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop" class="card-img-top rounded-circle mx-auto mt-3" style="width: 150px; height: 150px; object-fit: cover;" alt="Артём">
+                            <div class="card-body">
+                                <h5 class="card-title">Артём Исаев</h5>
+                                <p class="text-muted">Главный мастер</p>
+                                <p class="card-text">15 лет опыта в создании кастомных гитар. Специализация: электрогитары и басы.</p>
+                                <p style="color: var(--mood-primary);">📞 +7 708 719 7809</p>
+                                <div class="mt-3">
+                                    <span class="badge bg-secondary">Изготовление</span>
+                                    <span class="badge bg-secondary">Дизайн</span>
+                                    <span class="badge bg-secondary">Настройка</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card team-card text-center">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop" class="card-img-top rounded-circle mx-auto mt-3" style="width: 150px; height: 150px; object-fit: cover;" alt="Елена">
+                            <div class="card-body">
+                                <h5 class="card-title">Елена Смирнова</h5>
+                                <p class="text-muted">Специалист по покраске</p>
+                                <p class="card-text">10 лет опыта в покраске и полировке гитар. Автор уникальных дизайнов.</p>
+                                <p style="color: var(--mood-primary);">📞 +7 778 008 1116</p>
+                                <div class="mt-3">
+                                    <span class="badge bg-secondary">Покраска</span>
+                                    <span class="badge bg-secondary">Полировка</span>
+                                    <span class="badge bg-secondary">Дизайн</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card team-card text-center">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&h=300&fit=crop" class="card-img-top rounded-circle mx-auto mt-3" style="width: 150px; height: 150px; object-fit: cover;" alt="Дмитрий">
+                            <div class="card-body">
+                                <h5 class="card-title">Дмитрий Петров</h5>
+                                <p class="text-muted">Мастер по электронике</p>
+                                <p class="card-text">12 лет опыта в ремонте электроники и установке звукоснимателей.</p>
+                                <p style="color: var(--mood-primary);">📞 +7 777 638 0707</p>
+                                <div class="mt-3">
+                                    <span class="badge bg-secondary">Электроника</span>
+                                    <span class="badge bg-secondary">Звукосниматели</span>
+                                    <span class="badge bg-secondary">Пайка</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Page -->
+        <div id="services" class="page-section">
+            <div class="container py-5">
+                <h1 class="text-center mb-5" style="color: var(--mood-primary); text-shadow: var(--mood-shadow);">Наши услуги</h1>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card">
+                            <img src="https://images.unsplash.com/photo-1556449895-a33c9dba33dd?w=400" class="card-img-top" alt="Изготовление">
+                            <div class="card-body">
+                                <h5 class="card-title">Изготовление</h5>
+                                <p class="card-text">Кастомные гитары любой сложности по вашим пожеланиям и эскизам.</p>
+                                <h4 style="color: var(--mood-primary);">от 150 000 ₸</h4>
+                                <button class="btn btn-primary w-100 mt-2">Заказать</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card">
+                            <img src="https://images.unsplash.com/photo-1525201548942-d8732f6617a0?w=400" class="card-img-top" alt="Ремонт">
+                            <div class="card-body">
+                                <h5 class="card-title">Ремонт</h5>
+                                <p class="card-text">Профессиональный ремонт электроники, звукоснимателей, пайка.</p>
+                                <h4 style="color: var(--mood-primary);">от 20 000 ₸</h4>
+                                <button class="btn btn-primary w-100 mt-2">Заказать</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card">
+                            <img src="https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?w=400" class="card-img-top" alt="Настройка">
+                            <div class="card-body">
+                                <h5 class="card-title">Настройка грифа</h5>
+                                <p class="card-text">Регулировка анкера, высоты струн и мензуры для идеального звучания.</p>
+                                <h4 style="color: var(--mood-primary);">от 10 000 ₸</h4>
+                                <button class="btn btn-primary w-100 mt-2">Заказать</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card">
+                            <img src="https://images.unsplash.com/photo-1511735111819-9a3f7709049c?w=400" class="card-img-top" alt="Покраска">
+                            <div class="card-body">
+                                <h5 class="card-title">Покраска</h5>
+                                <p class="card-text">Восстановление покрытия, создание уникальных кастомных дизайнов.</p>
+                                <h4 style="color: var(--mood-primary);">от 30 000 ₸</h4>
+                                <button class="btn btn-primary w-100 mt-2">Заказать</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-5 g-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Обучение игре на гитаре</h5>
+                                <p class="card-text">Индивидуальные и групповые занятия для начинающих и продвинутых музыкантов. Программы от 3 месяцев.</p>
+                                <ul>
+                                    <li>Основы игры на акустической гитаре</li>
+                                    <li>Техника игры на электрогитаре</li>
+                                    <li>Теория музыки и импровизация</li>
+                                    <li>Подготовка к выступлениям</li>
+                                </ul>
+                                <h4 style="color: var(--mood-primary);">от 25 000 ₸/месяц</h4>
+                                <button class="btn btn-primary">Записаться</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Консультации</h5>
+                                <p class="card-text">Профессиональные консультации по выбору гитары, оборудования и настройке звука.</p>
+                                <ul>
+                                    <li>Помощь в выборе инструмента</li>
+                                    <li>Подбор оборудования для домашней студии</li>
+                                    <li>Настройка звука и эффектов</li>
+                                    <li>Рекомендации по уходу за гитарой</li>
+                                </ul>
+                                <h4 style="color: var(--mood-primary);">от 5 000 ₸/час</h4>
+                                <button class="btn btn-primary">Записаться</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact" class="page-section">
+            <div class="container py-5">
+                <h1 class="text-center mb-5" style="color: var(--mood-primary); text-shadow: var(--mood-shadow);">Контакты</h1>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Свяжитесь с нами</h5>
+                                <div class="mb-3">
+                                    <strong style="color: var(--mood-primary);">Email:</strong>
+                                    <p>info@guitarcraft.kz</p>
+                                </div>
+                                <div class="mb-3">
+                                    <strong style="color: var(--mood-primary);">Режим работы:</strong>
+                                    <p>Пн-Пт: 10:00 - 20:00<br>
+                                    Сб: 11:00 - 18:00<br>
+                                    Вс: выходной</p>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="tel:+77001234567" class="btn btn-primary">Позвонить</a>
+                                    <a href="mailto:info@guitarcraft.kz" class="btn btn-primary">Написать Email</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Отправьте сообщение</h5>
+                                <form id="contactForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Ваше имя</label>
+                                        <input type="text" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Телефон</label>
+                                        <input type="tel" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Сообщение</label>
+                                        <textarea class="form-control" rows="4" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">Отправить</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title text-center mb-3">Мы на карте</h5>
+                                <div class="ratio ratio-16x9">
+                                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2906.8282396476597!2d76.9286!3d43.2380!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDPCsDE0JzE2LjgiTiA3NsKwNTUnNDMuMCJF!5e0!3m2!1sru!2skz!4v1234567890" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <h5 style="color: var(--mood-primary);">GuitarCraft</h5>
+                        <p>Создаём музыку, вдохновляем сердца</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h5 style="color: var(--mood-primary);">Быстрые ссылки</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="#" onclick="showPage('home')" class="text-white text-decoration-none">Главная</a></li>
+                            <li><a href="#" onclick="showPage('about')" class="text-white text-decoration-none">О компании</a></li>
+                            <li><a href="#" onclick="showPage('team')" class="text-white text-decoration-none">Команда</a></li>
+                            <li><a href="#" onclick="showPage('services')" class="text-white text-decoration-none">Услуги</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <h5 style="color: var(--mood-primary);">Социальные сети</h5>
+                        <p>Instagram: @guitarcraft_kz<br>
+                        Facebook: GuitarCraft Almaty<br>
+                        YouTube: GuitarCraft Official</p>
+                    </div>
+                </div>
+                <hr style="border-color: var(--mood-primary);">
+                <p class="text-center mb-0">© 2025 GuitarCraft. Все права защищены.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const moods = [
+            { name: 'Спокойствие', primary: '#00ffff', secondary: '#0099cc', accent: '#00ccff' },
+            { name: 'Энергия', primary: '#ff00ff', secondary: '#cc0099', accent: '#ff00cc' },
+            { name: 'Радость', primary: '#ffff00', secondary: '#cccc00', accent: '#ffff33' },
+            { name: 'Гармония', primary: '#00ff00', secondary: '#00cc00', accent: '#33ff33' },
+            { name: 'Страсть', primary: '#ff0000', secondary: '#cc0000', accent: '#ff3333' },
+            { name: 'Мечта', primary: '#0000ff', secondary: '#0000cc', accent: '#3333ff' },
+            { name: 'Закат', primary: '#ff6600', secondary: '#cc5200', accent: '#ff8833' },
+            { name: 'Весна', primary: '#ff00ff', secondary: '#ff33ff', accent: '#ff66ff' }
+        ];
+
+        let currentMoodIndex = 0;
+        let autoChangeInterval;
+
+        function setMood(index) {
+            currentMoodIndex = index;
+            const mood = moods[index];
+            
+            document.documentElement.style.setProperty('--mood-primary', mood.primary);
+            document.documentElement.style.setProperty('--mood-secondary', mood.secondary);
+            document.documentElement.style.setProperty('--mood-accent', mood.accent);
+            document.documentElement.style.setProperty('--mood-shadow', 
+                `0 0 20px ${mood.primary}, 0 0 30px ${mood.primary}`);
+            
+            document.getElementById('currentMood').textContent = mood.name;
+            
+            // Update active mood button
+            document.querySelectorAll('.mood-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+
+            // Animate background
+            const bgPattern = document.querySelector('.bg-pattern');
+            bgPattern.style.animation = 'none';
+            setTimeout(() => {
+                bgPattern.style.animation = 'bgPulse 4s ease-in-out infinite';
+            }, 10);
+
+            // Reset auto-change interval
+            clearInterval(autoChangeInterval);
+            startAutoChange();
+        }
+
+        function startAutoChange() {
+            autoChangeInterval = setInterval(() => {
+                currentMoodIndex = (currentMoodIndex + 1) % moods.length;
+                setMood(currentMoodIndex);
+            }, 120000); // 2 minutes
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Find and activate the corresponding nav link
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                if (link.textContent.toLowerCase().includes(pageId) || 
+                    (pageId === 'home' && link.textContent === 'Главная') ||
+                    (pageId === 'about' && link.textContent === 'О компании') ||
+                    (pageId === 'team' && link.textContent === 'Команда') ||
+                    (pageId === 'services' && link.textContent === 'Услуги') ||
+                    (pageId === 'contact' && link.textContent === 'Контакты')) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Close mobile menu if open
+            const navbarCollapse = document.querySelector('.navbar-collapse');
+            if (navbarCollapse.classList.contains('show')) {
+                const bsCollapse = new bootstrap.Collapse(navbarCollapse);
+                bsCollapse.hide();
+            }
+        }
+
+        // Contact form handler
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Спасибо за ваше сообщение! Мы свяжемся с вами в ближайшее время.');
+            e.target.reset();
+        });
+
+        // Initialize
+        setMood(0);
+        startAutoChange();
+
+        // Smooth scroll for all internal links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && href.length > 1) {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+
+        // Add hover effects to cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Parallax effect for hero section
+        window.addEventListener('scroll', () => {
+            const hero = document.querySelector('.hero');
+            if (hero && window.scrollY < window.innerHeight) {
+                hero.style.transform = `translateY(${window.scrollY * 0.5}px)`;
+                hero.style.opacity = 1 - (window.scrollY / window.innerHeight);
+            }
+        });
+
+        // Add particle effect on mood change
+        function createParticles() {
+            const colors = [
+                moods[currentMoodIndex].primary,
+                moods[currentMoodIndex].secondary,
+                moods[currentMoodIndex].accent
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.borderRadius = '50%';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '9999';
+                particle.style.opacity = '0.6';
+                particle.style.animation = `particleFloat ${Math.random() * 3 + 2}s ease-out forwards`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 5000);
+            }
+        }
+
+        // Add particle animation CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes particleFloat {
+                0% {
+                    transform: translate(0, 0) scale(1);
+                    opacity: 0.6;
+                }
+                100% {
+                    transform: translate(${Math.random() * 200 - 100}px, ${Math.random() * 200 - 100}px) scale(0);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Trigger particles on mood button click
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', createParticles);
+        });
+    </script>
+</body>
+</html><strong style="color: var(--mood-primary);">Адрес:</strong>
+                                    <p>г. Алматы, ул. Музыкальная 12, офис 5</p>
+                                </div>
+                                <div class="mb-3">
+                                    <strong style="color: var(--mood-primary);">Телефоны:</strong>
+                                    <p>+7 700 123 45 67 (общий)<br>
+                                    +7 708 719 7809 (Артём)<br>
+                                    +7 778 008 1116 (Елена)<br>
+                                    +7 777 638 0707 (Дмитрий)</p>
+                                </div>
+                                <div class="mb-3">
